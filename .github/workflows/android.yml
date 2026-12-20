@@ -2,7 +2,7 @@ name: android
 
 # Builds the signed release APK on a runner with enough memory for Gradle and
 # the Dart AOT compiler. The keystore never lives in the repository: it is
-# restored from repository secrets into android/keys/ for the build only.
+# restored from repository secrets into android/app/keys/ for the build only.
 
 on:
   workflow_dispatch:
@@ -30,8 +30,8 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          mkdir -p android/keys
-          echo "$KEYSTORE_BASE64" | base64 -d > android/keys/music-release.jks
+          mkdir -p android/app/keys
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/keys/music-release.jks
           cat > android/key.properties <<EOF
           storePassword=$KEYSTORE_PASSWORD
           keyPassword=$KEYSTORE_PASSWORD
