@@ -4,6 +4,9 @@ name: android
 # the Dart AOT compiler. The keystore never lives in the repository: it is
 # restored from repository secrets into android/app/keys/ for the build only.
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
