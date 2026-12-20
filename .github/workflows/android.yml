@@ -39,6 +39,9 @@ jobs:
           storeFile=keys/music-release.jks
           EOF
 
+      - name: Give Gradle enough heap on the runner
+        run: printf '\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
+
       - run: flutter pub get
       - run: flutter test test/store_test.dart
       - run: flutter build apk --release --split-per-abi
