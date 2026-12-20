@@ -1,7 +1,7 @@
 name: music_app
 description: "Personal music and podcast player: your files, your links, podcast feeds. No accounts, no ads, no server."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.3+4
 
 environment:
   sdk: ^3.14.3
