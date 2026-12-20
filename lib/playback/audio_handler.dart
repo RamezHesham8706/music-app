@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:just_audio/just_audio.dart' show ProcessingState;
 import 'package:material_ui/material_ui.dart' show Color;
 
+import '../data/models/models.dart';
 import '../data/store/app_store.dart';
 import 'playback_controller.dart';
 
@@ -58,27 +60,31 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
       ],
       systemActions: const {MediaAction.seek},
       androidCompactActionIndices: const [0, 1, 2],
-      processingState: switch (controller.processing) {
-        ProcessingState.idle => AudioProcessingState.idle,
-        ProcessingState.loading => AudioProcessingState.loading,
-        ProcessingState.buffering => AudioProcessingState.buffering,
-        ProcessingState.ready => AudioProcessingState.ready,
-        ProcessingState.completed => AudioProcessingState.completed,
-      },
+      processingState: _processingState(controller.processing),
       playing: controller.playing,
       updatePosition: controller.position,
       bufferedPosition: controller.buffered,
       speed: controller.speed,
       queueIndex: index >= 0 ? index : null,
-      repeatMode: switch (controller.repeat) {
-        TrackRepeat.off => AudioServiceRepeatMode.none,
-        TrackRepeat.all => AudioServiceRepeatMode.all,
-        TrackRepeat.one => AudioServiceRepeatMode.one,
-      },
+      repeatMode: _repeatMode(controller.repeat),
       shuffleMode: controller.shuffle
           ? AudioServiceShuffleMode.all
           : AudioServiceShuffleMode.none,
     ));
+  }
+
+  static AudioProcessingState _processingState(ProcessingState state) {
+    if (state == ProcessingState.loading) return AudioProcessingState.loading;
+    if (state == ProcessingState.buffering) return AudioProcessingState.buffering;
+    if (state == ProcessingState.ready) return AudioProcessingState.ready;
+    if (state == ProcessingState.completed) return AudioProcessingState.completed;
+    return AudioProcessingState.idle;
+  }
+
+  static AudioServiceRepeatMode _repeatMode(TrackRepeat repeat) {
+    if (repeat == TrackRepeat.all) return AudioServiceRepeatMode.all;
+    if (repeat == TrackRepeat.one) return AudioServiceRepeatMode.one;
+    return AudioServiceRepeatMode.none;
   }
 
   // ------------------------------------------------------- session controls
