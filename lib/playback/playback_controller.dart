@@ -636,6 +636,10 @@ class PlaybackController extends ChangeNotifier {
     );
   }
 
+  /// Public wrapper so the media session can publish the same artwork the app
+  /// shows; Android reads it for the notification and the HyperOS island.
+  Uri? artUriFor(Track track) => _artUri(track);
+
   Uri? _artUri(Track track) {
     if (track.artPath != null) {
       final f = File(track.artPath!);
