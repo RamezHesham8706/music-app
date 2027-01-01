@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 import '../../core/utils/format.dart';
 import '../models/models.dart';
+import 'tag_guesser.dart';
 import '../store/app_store.dart';
 
 class ImportReport {
@@ -132,16 +133,34 @@ class LocalImporter {
       meta = null;
     }
 
-    var title = meta?.title?.trim() ?? '';
-    if (title.isEmpty) {
-      title = p.basenameWithoutExtension(file.path);
+    final guess = guessFromPath(file.path);
+
+    // Tags win when they exist, but downloaded files often carry the upload
+    // noise in them too ("Song (Official Video)"), so both go through the same
+    // clean-up and the path fills whatever the tags left empty.
+    var title = stripNoise(meta?.title?.trim() ?? '');
+    if (title.isEmpty || title.toLowerCase() == p.basenameWithoutExtension(file.path).toLowerCase()) {
+      title = guess.title;
     }
-    final artist = meta?.artist?.trim() ?? '';
-    final album = meta?.album?.trim() ?? '';
+    if (title.isEmpty) title = p.basenameWithoutExtension(file.path);
+
+    var artist = stripNoise(meta?.artist?.trim() ?? '');
+    if (artist.isEmpty) artist = guess.artist;
+    var album = cleanFolderName(meta?.album?.trim() ?? '');
+    if (album.isEmpty) album = guess.album;
+
+    final trackNumber = (meta?.trackNumber ?? 0) > 0 ? meta!.trackNumber! : guess.trackNumber;
+    final discNumber = (meta?.discNumber ?? 0) > 0 ? meta!.discNumber! : guess.discNumber;
+    final year = (meta?.year?.year ?? 0) > 0 ? meta!.year!.year : guess.year;
     final size = await file.length();
 
     String? artPath;
     final pictures = meta?.pictures ?? const <Picture>[];
+    if (pictures.isEmpty) {
+      // Nothing embedded: use the cover that sits beside the file, then the one
+      // already known for this album.
+      artPath = findSidecarCover(file.path);
+    }
     if (pictures.isNotEmpty) {
       try {
         final dir = Directory(p.join(store.cacheDir.path, 'art'));
@@ -153,19 +172,29 @@ class LocalImporter {
       } catch (_) {}
     }
 
+    final albumId = album.isEmpty ? '' : normalizeForSearch('$album|$artist');
+    if (artPath == null && albumId.isNotEmpty) {
+      for (final known in store.tracks) {
+        if (known.albumId == albumId && known.artPath != null) {
+          artPath = known.artPath;
+          break;
+        }
+      }
+    }
+
     return Track(
       id: id,
       title: title,
       artist: artist,
       album: album,
-      albumId: album.isEmpty ? '' : normalizeForSearch('$album|$artist'),
+      albumId: albumId,
       uri: file.path,
       source: TrackSource.local,
       durationMs: meta?.duration?.inMilliseconds ?? 0,
       artPath: artPath,
-      trackNumber: meta?.trackNumber ?? 0,
-      discNumber: meta?.discNumber ?? 0,
-      year: meta?.year?.year ?? 0,
+      trackNumber: trackNumber,
+      discNumber: discNumber,
+      year: year,
       addedAt: DateTime.now(),
       sizeBytes: size,
     );
