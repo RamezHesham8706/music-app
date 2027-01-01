@@ -60,6 +60,7 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         MediaControl.skipToNext,
         MediaControl(
           action: _favoriteAction,
+          androidIcon: 'drawable/ic_favorite',
           label: (controller.current?.favorite ?? false)
               ? 'Remove from favorites'
               : 'Add to favorites',
