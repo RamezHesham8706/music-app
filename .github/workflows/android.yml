@@ -46,7 +46,7 @@ jobs:
         run: printf '\norg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
 
       - run: flutter pub get
-      - run: flutter test test/store_test.dart
+      - run: flutter test test/store_test.dart test/tag_guesser_test.dart
       - run: flutter build apk --release --split-per-abi
 
       - uses: actions/upload-artifact@v4
