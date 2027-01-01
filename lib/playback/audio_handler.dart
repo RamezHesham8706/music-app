@@ -49,6 +49,7 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
                 artist: t.artist.isEmpty ? null : t.artist,
                 album: t.album.isEmpty ? null : t.album,
                 duration: t.duration,
+                artUri: controller.artUriFor(t),
               ))
           .toList());
     }
@@ -57,6 +58,12 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
         MediaControl.skipToPrevious,
         if (controller.playing) MediaControl.pause else MediaControl.play,
         MediaControl.skipToNext,
+        MediaControl(
+          action: _favoriteAction,
+          label: (controller.current?.favorite ?? false)
+              ? 'Remove from favorites'
+              : 'Add to favorites',
+        ),
       ],
       systemActions: const {MediaAction.seek},
       androidCompactActionIndices: const [0, 1, 2],
@@ -108,6 +115,22 @@ class MusicAudioHandler extends BaseAudioHandler with QueueHandler, SeekHandler 
   Future<void> stop() async {
     await controller.pause();
     await super.stop();
+  }
+
+  /// Custom media control: the heart on the notification and in the island.
+  static const String _favoriteAction = 'favorite';
+
+  @override
+  Future<dynamic> customAction(String name, [Map<String, dynamic>? extras]) async {
+    if (name == _favoriteAction) {
+      final track = controller.current;
+      if (track != null) {
+        await store.toggleFavorite(track.id);
+        _publish();
+      }
+      return;
+    }
+    return super.customAction(name, extras);
   }
 
   Future<void> dispose() async {
